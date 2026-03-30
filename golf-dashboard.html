@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Nabh Golf</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#080d14;--surface:#0e1520;--surface2:#121c2a;--border:#1a2a3e;--accent:#60a5fa;--accent-dim:#3b82f6;--accent-muted:#1e3a5f;--amber:#fbbf24;--red:#f87171;--blue:#93c5fd;--text:#e2eeff;--text-dim:#5b7fa6;--text-muted:#2d4a6a}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;font-size:14px;overflow-x:hidden}
+.hdr{background:linear-gradient(135deg,#0d1a2e,#080d14);border-bottom:1px solid var(--border);padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.hdr-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:3px;color:var(--accent);line-height:1}
+.hdr-sub{font-size:9px;font-family:'DM Mono',monospace;color:var(--text-dim);letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.goal-badge{background:var(--accent-muted);border:1px solid var(--accent-dim);border-radius:6px;padding:5px 10px;text-align:center;flex-shrink:0}
+.goal-badge .gl{font-size:8px;color:var(--text-dim);letter-spacing:1px;text-transform:uppercase}
+.goal-badge .gv{font-family:'Bebas Neue',sans-serif;font-size:20px;color:var(--accent);letter-spacing:2px}
+.tabs{display:flex;background:var(--surface);border-bottom:1px solid var(--border);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:11px 14px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--text-dim);border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0;cursor:pointer;transition:all .2s;user-select:none}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.content{padding:12px 14px;width:100%;max-width:960px}
+.page{display:none}.page.active{display:block}
+.slabel{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px}
+.rcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:14px;overflow:hidden}
+.rcard-hdr{padding:11px 13px;display:flex;justify-content:space-between;align-items:center;background:var(--surface2);border-bottom:1px solid var(--border);gap:8px}
+.cinfo{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.cname{font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:1.5px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmeta{font-family:'DM Mono',monospace;font-size:9px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rscore{text-align:right;flex-shrink:0}
+.sbig{font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1}
+.sover{font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim)}
+.sg{color:var(--accent)}.sa{color:var(--amber)}.sr{color:var(--red)}
+.spills{display:flex;border-bottom:1px solid var(--border)}
+.spill{flex:1;padding:7px 4px;text-align:center;border-right:1px solid var(--border)}
+.spill:last-child{border-right:none}
+.spill .spl{font-size:8px;text-transform:uppercase;letter-spacing:.8px;color:var(--text-muted);margin-bottom:2px}
+.spill .spv{font-family:'DM Mono',monospace;font-size:13px;font-weight:500}
+.spg{color:var(--accent)}.spok{color:var(--amber)}.spb{color:var(--red)}
+.scwrap{padding:10px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.sc{border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px;min-width:480px;width:100%}
+.sc th{background:#0a1422;color:var(--text-dim);padding:5px 6px;text-align:center;font-size:9px;border:1px solid var(--border)}
+.sc td{padding:5px 6px;text-align:center;border:1px solid var(--border);color:var(--text)}
+.sc tr:nth-child(even) td{background:#0b1220}
+.sc .rl{text-align:left;font-size:9px;color:var(--text-dim);text-transform:uppercase;background:var(--surface2)!important;white-space:nowrap;padding-right:8px}
+.ce{background:#1a2e4a!important;color:var(--accent)!important}
+.cb{background:#152240!important;color:var(--accent-dim)!important}
+.cp{color:var(--text)!important}.cbo{color:var(--amber)!important}.cd{color:#fb923c!important}.ct{color:var(--red)!important;font-weight:600}
+.ctot{background:var(--surface2)!important;font-weight:600;color:var(--accent)!important}
+.ch{color:var(--accent)}.cm{color:var(--red)}.cn{color:var(--text-muted)}.cob{color:var(--red);font-weight:600}
+.rnotes{margin:10px 12px 12px;padding:9px 11px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent-dim)}
+.rnotes-l{font-family:'DM Mono',monospace;font-size:8px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-muted);margin-bottom:4px}
+.rnotes-t{font-size:12px;color:#9ab8d8;line-height:1.6}
+.mbadge{display:inline-block;background:#1c2a3a;border:1px solid var(--accent-dim);color:var(--blue);border-radius:4px;padding:1px 5px;font-size:8px;letter-spacing:1px;margin-left:5px}
+.igrid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:12px}
+@media(min-width:560px){.igrid{grid-template-columns:repeat(2,1fr)}}
+.icard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px}
+.icard.warn{border-color:#92400e;background:#0d1006}
+.icard.pos{border-color:var(--accent-muted)}
+.icard.info{border-color:#1e3a5f;background:#090e18}
+.ititle{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;margin-bottom:6px}
+.icard.warn .ititle{color:var(--amber)}.icard.pos .ititle{color:var(--accent)}.icard.info .ititle{color:var(--blue)}
+.ibody{font-size:12px;line-height:1.6;color:#b0c4b5}.ibody strong{color:var(--text)}
+.gsect{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:14px}
+.gtitle{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:2px;color:var(--text-dim);margin-bottom:10px}
+.prow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.plabel{font-size:11px;color:var(--text-dim);width:80px;flex-shrink:0}
+.pbwrap{flex:1;background:var(--border);border-radius:3px;height:5px}
+.pb{height:5px;border-radius:3px;transition:width .5s}
+.pval{font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim);width:68px;text-align:right;flex-shrink:0}
+.hwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:12px}
+.htbl{width:100%;border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px;min-width:580px}
+.htbl th{padding:8px 10px;text-align:left;background:var(--surface2);color:var(--text-dim);font-size:9px;letter-spacing:1px;text-transform:uppercase;border-bottom:2px solid var(--border);white-space:nowrap}
+.htbl td{padding:9px 10px;border-bottom:1px solid var(--border);color:var(--text);vertical-align:top}
+.htbl tr:hover td{background:var(--surface2)}
+.hempty{text-align:center;padding:36px;color:var(--text-muted);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px}
+.ftitle{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;color:var(--accent-dim);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--border)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+@media(max-width:420px){.fgrid{grid-template-columns:1fr}}
+.fg{display:flex;flex-direction:column;gap:5px}.fg.full{grid-column:1/-1}
+.flabel{font-family:'DM Mono',monospace;font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--text-dim)}
+.fi,.fsel{background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:9px 11px;color:var(--text);font-family:'DM Mono',monospace;font-size:13px;outline:none;transition:border-color .2s;width:100%;-webkit-appearance:none;appearance:none}
+.fi:focus,.fsel:focus{border-color:var(--accent-dim)}
+.fsel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235b7fa6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+textarea.fi{resize:vertical;line-height:1.6;min-height:76px}
+.fpwrap{display:flex;flex-wrap:wrap;gap:7px;padding:2px 0}
+.fpill{padding:6px 12px;border-radius:20px;border:1px solid var(--border);background:var(--bg);color:var(--text-dim);font-family:'DM Mono',monospace;font-size:11px;cursor:pointer;transition:all .15s;user-select:none;white-space:nowrap}
+.fpill.sel{background:var(--accent-muted);border-color:var(--accent-dim);color:var(--accent)}
+.hentry{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:14px}
+.hentry table{border-collapse:collapse;font-family:'DM Mono',monospace;font-size:11px;min-width:500px;width:100%}
+.hentry th{background:#0a1422;color:var(--text-dim);padding:6px 4px;text-align:center;font-size:9px;border:1px solid var(--border)}
+.hentry td{padding:3px 2px;border:1px solid var(--border);text-align:center}
+.hentry td input,.hentry td select{background:transparent;border:none;outline:none;color:var(--text);font-family:'DM Mono',monospace;font-size:12px;width:100%;text-align:center;padding:5px 2px;-webkit-appearance:none}
+.hentry td select{padding:5px 0}
+.hentry td input:focus{background:#121c2a}
+.rpar td{background:#0b1220!important;color:var(--text-dim)}
+.btn{background:var(--accent-muted);border:1px solid var(--accent-dim);color:var(--accent);border-radius:6px;padding:10px 18px;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;-webkit-appearance:none}
+.btn:active{opacity:.8}
+.btns{background:transparent;border:1px solid var(--border);color:var(--text-dim)}
+.brow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.psum{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
+@media(min-width:480px){.psum{grid-template-columns:repeat(4,1fr)}}
+.psump{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center}
+.psump .pl{font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:3px}
+.psump .pv{font-family:'DM Mono',monospace;font-size:15px;color:var(--accent)}
+.pcard{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:10px}
+.ftag{display:inline-block;padding:2px 8px;border-radius:10px;font-family:'DM Mono',monospace;font-size:10px;background:var(--accent-muted);color:var(--accent);border:1px solid var(--accent-dim);margin:2px 3px 2px 0}
+.pnotes{padding:9px 11px;background:var(--surface2);border-radius:6px;border-left:3px solid var(--accent-muted);font-size:12px;color:#9ab8d8;line-height:1.6;margin-top:8px}
+.empty{text-align:center;padding:44px 16px;color:var(--text-muted)}
+.empty .ei{font-size:38px;margin-bottom:10px}
+.empty .et{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div>
+    <div class="hdr-title">Nabh Golf</div>
+    <div class="hdr-sub">Performance Tracker · 2026</div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px">
+    <div id="sync-status"></div>
+    <div class="goal-badge">
+      <div class="gl">Goal</div>
+      <div class="gv">Sub 90</div>
+    </div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="show('rounds')">Rounds</div>
+  <div class="tab" onclick="show('insights')">Insights</div>
+  <div class="tab" onclick="show('history')">History</div>
+  <div class="tab" onclick="show('practice')">Practice Log</div>
+  <div class="tab" onclick="show('add')">+ Add Round</div>
+  <div class="tab" onclick="show('addp')">+ Add Practice</div>
+</div>
+
+<div class="content">
+
+<div id="page-rounds" class="page active"><div id="rounds-container"></div></div>
+
+<div id="page-insights" class="page"><div id="insights-container"></div></div>
+
+<div id="page-history" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
+    <div class="slabel" style="margin-bottom:0">All Rounds</div>
+    <select id="history-filter" class="fsel" style="width:auto;min-width:160px" onchange="renderHistory()"><option value="">All Courses</option></select>
+  </div>
+  <div class="hwrap">
+    <table class="htbl">
+      <thead><tr><th>Date</th><th>Course</th><th>Tees</th><th>Holes</th><th>Score</th><th>+/-</th><th>FIR%</th><th>GIR%</th><th>Putts</th><th>OB</th><th>Mulligans</th><th>Notes</th></tr></thead>
+      <tbody id="history-tbody"><tr><td colspan="12" class="hempty">No rounds yet</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="page-practice" class="page">
+  <div class="slabel">Practice Sessions</div>
+  <div class="psum" id="psum-pills"></div>
+  <div id="practice-container"></div>
+</div>
+
+<div id="page-add" class="page">
+  <div class="panel">
+    <div class="ftitle">Round Details</div>
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Course Name</label><input class="fi" id="f-course" type="text" placeholder="Emirates Golf Club"></div>
+      <div class="fg"><label class="flabel">Venue / Short Name</label><input class="fi" id="f-venue" type="text" placeholder="Faldo, EGC"></div>
+      <div class="fg"><label class="flabel">Date</label><input class="fi" id="f-date" type="date"></div>
+      <div class="fg"><label class="flabel">Tees</label>
+        <select class="fsel" id="f-tees"><option>Blue</option><option>White</option><option>Yellow</option><option>Red</option><option>Black</option><option>Gold</option></select>
+      </div>
+      <div class="fg"><label class="flabel">Holes</label>
+        <select class="fsel" id="f-holes" onchange="buildHoles()"><option value="9">9 Holes</option><option value="18">18 Holes</option></select>
+      </div>
+      <div class="fg"><label class="flabel">Mulligans</label><input class="fi" id="f-mulligans" type="number" min="0" max="10" value="0"></div>
+      <div class="fg"><label class="flabel">Course Rating</label><input class="fi" id="f-rating" type="text" placeholder="e.g. 74.6"></div>
+      <div class="fg"><label class="flabel">Slope Rating</label><input class="fi" id="f-slope" type="text" placeholder="e.g. 135"></div>
+    </div>
+    <div class="ftitle">Hole-by-Hole Data</div>
+    <p style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-dim);margin-bottom:12px">FIR = Fairway in Reg (skip par 3s) · GIR = Green in Reg · Putts · OB = out of bounds</p>
+    <div class="hentry" id="hole-entry-wrap"></div>
+    <div class="fg full" style="margin-bottom:14px">
+      <label class="flabel">Round Notes (optional)</label>
+      <textarea class="fi" id="f-notes" rows="3" placeholder="How you felt, conditions, what to work on..."></textarea>
+    </div>
+    <div class="brow">
+      <button class="btn btns" onclick="clearRound()">Clear</button>
+      <button class="btn" onclick="saveRound()">Save Round</button>
+      <span id="save-msg" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);display:none">✓ Saved!</span>
+    </div>
+  </div>
+</div>
+
+<div id="page-addp" class="page">
+  <div class="panel">
+    <div class="ftitle">Practice Session</div>
+    <div class="fgrid">
+      <div class="fg"><label class="flabel">Date</label><input class="fi" id="p-date" type="date"></div>
+      <div class="fg"><label class="flabel">Duration (minutes)</label><input class="fi" id="p-mins" type="number" min="5" max="480" placeholder="e.g. 60"></div>
+      <div class="fg full"><label class="flabel">Location (optional)</label><input class="fi" id="p-location" type="text" placeholder="e.g. EGC Driving Range"></div>
+    </div>
+    <div class="fg" style="margin-bottom:14px">
+      <label class="flabel" style="margin-bottom:8px">Focus Areas <span style="color:var(--text-muted);font-size:9px;letter-spacing:0">(tap all that apply)</span></label>
+      <div class="fpwrap" id="focus-pills">
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Driving">🏌️ Driving</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Irons">🎯 Irons</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Short Game">📐 Short Game</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Putting">🟢 Putting</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Chipping">🍂 Chipping</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Bunker">⛱ Bunker</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="Course Play">⛳ Course Play</div>
+        <div class="fpill" onclick="this.classList.toggle('sel')" data-val="General Range">🎳 General Range</div>
+      </div>
+    </div>
+    <div class="fg" style="margin-bottom:14px">
+      <label class="flabel">Notes (what you worked on, breakthroughs, reminders)</label>
+      <textarea class="fi" id="p-notes" rows="4" placeholder="e.g. Worked on keeping left arm straight through impact..."></textarea>
+    </div>
+    <div class="brow">
+      <button class="btn btns" onclick="clearPractice()">Clear</button>
+      <button class="btn" onclick="savePractice()">Save Session</button>
+      <span id="psave-msg" style="font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);display:none">✓ Saved!</span>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ─── CONFIG ────────────────────────────────────────────────────────
+const BIN_ID  = '69ca495aaaba882197a866f7';
+const API_KEY = '$2a$10$7rKuXwN27i/LkWSor6iZwuk1UCoL03f0T2L1AsaZweYi6dxxl7C2a';
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+
+const SEED={id:'round_1743206400000',course:'Emirates Golf Club – Faldo Course',venue:'Faldo, EGC',date:'2026-03-29',tees:'Blue',holes:9,mulligans:2,courseRating:'74.6',slopeRating:'135',par:[4,3,5,4,5,4,4,3,4],scores:[4,4,8,6,8,6,8,4,6],fir:[true,null,false,false,false,true,true,null,false],gir:[true,true,false,false,false,false,false,false,false],putts:[2,3,2,2,3,2,2,2,2],ob:[0,0,2,0,0,1,1,0,0],notes:''};
+let rounds=[],sessions=[];
+
+function setSyncStatus(s,msg=''){
+  const el=document.getElementById('sync-status');
+  if(!el)return;
+  const map={idle:['',''],syncing:['🔄','Syncing...'],ok:['✅','Saved'],error:['⚠️',msg||'Sync error']};
+  const[icon,text]=map[s]||map.idle;
+  el.innerHTML=icon?`<span style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim)">${icon} ${text}</span>`:'';
+}
+
+// ─── API ───────────────────────────────────────────────────────────
+// All calls routed through CORS proxy to work from file:// origin
+const PROXY = 'https://corsproxy.io/?';
+
+async function apiGet(){
+  const url = PROXY + encodeURIComponent(BIN_URL+'/latest');
+  const res = await fetch(url,{
+    method:'GET',
+    headers:{'X-Master-Key':API_KEY,'X-Bin-Meta':'false'}
+  });
+  if(!res.ok) throw new Error('GET failed: '+res.status);
+  const json = await res.json();
+  return json.record || json;
+}
+
+async function apiSave(data){
+  const url = PROXY + encodeURIComponent(BIN_URL);
+  const res = await fetch(url,{
+    method:'PUT',
+    headers:{
+      'Content-Type':'application/json',
+      'X-Master-Key':API_KEY
+    },
+    body:JSON.stringify(data)
+  });
+  if(!res.ok) throw new Error('PUT failed: '+res.status);
+  return res.json();
+}
+
+// ─── LOAD ──────────────────────────────────────────────────────────
+async function loadAll(){
+  setSyncStatus('syncing');
+  document.getElementById('rounds-container').innerHTML=
+    '<div class="empty"><div class="ei" style="font-size:28px">🔄</div><div class="et">Loading...</div></div>';
+  try{
+    const data=await apiGet();
+    rounds  = data.rounds   || [];
+    sessions= data.sessions || [];
+    const i=rounds.findIndex(x=>x.id===SEED.id);
+    if(i>=0)rounds[i]=SEED; else rounds.unshift(SEED);
+    // Cache locally as offline fallback
+    localStorage.setItem('golf_rounds_cache',  JSON.stringify(rounds));
+    localStorage.setItem('golf_sessions_cache',JSON.stringify(sessions));
+    setSyncStatus('ok');
+    setTimeout(()=>setSyncStatus('idle'),2500);
+  }catch(e){
+    console.error('Load error:',e);
+    setSyncStatus('error','Cannot reach JSONBin — showing cached data');
+    // Fall back to local cache
+    try{
+      const cr=localStorage.getItem('golf_rounds_cache');
+      const cs=localStorage.getItem('golf_sessions_cache');
+      if(cr)rounds=JSON.parse(cr);
+      if(cs)sessions=JSON.parse(cs);
+      const i=rounds.findIndex(x=>x.id===SEED.id);
+      if(i>=0)rounds[i]=SEED; else rounds.unshift(SEED);
+    }catch(e2){rounds=[SEED];}
+  }
+  renderAll();
+}
+
+// ─── SAVE ──────────────────────────────────────────────────────────
+async function saveRounds(){
+  localStorage.setItem('golf_rounds_cache',  JSON.stringify(rounds));
+  localStorage.setItem('golf_sessions_cache',JSON.stringify(sessions));
+  setSyncStatus('syncing');
+  try{
+    await apiSave({rounds,sessions});
+    setSyncStatus('ok');
+    setTimeout(()=>setSyncStatus('idle'),2500);
+  }catch(e){
+    console.error('Save error:',e);
+    setSyncStatus('error','Save failed — cached locally');
+  }
+}
+
+async function saveSessions(){
+  localStorage.setItem('golf_rounds_cache',  JSON.stringify(rounds));
+  localStorage.setItem('golf_sessions_cache',JSON.stringify(sessions));
+  setSyncStatus('syncing');
+  try{
+    await apiSave({rounds,sessions});
+    setSyncStatus('ok');
+    setTimeout(()=>setSyncStatus('idle'),2500);
+  }catch(e){
+    console.error('Save error:',e);
+    setSyncStatus('error','Save failed — cached locally');
+  }
+}
+
+// ─── SETUP SCREEN ──────────────────────────────────────────────────
+
+// ─── HELPERS ───────────────────────────────────────────────────────
+const tScore=r=>r.scores.reduce((a,b)=>a+b,0);
+const tPar=r=>r.par.reduce((a,b)=>a+b,0);
+const sDiff=r=>tScore(r)-tPar(r);
+const signed=d=>d>=0?'+'+d:''+d;
+const tPutts=r=>r.putts.reduce((a,b)=>a+(b||0),0);
+const tOB=r=>r.ob.reduce((a,b)=>a+(b||0),0);
+const pct=(n,d)=>d>0?Math.round(n/d*100):0;
+const fmt=d=>{if(!d)return'—';const[y,m,dy]=d.split('-');return`${+dy} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m-1]} ${y}`;};
+function firC(r){let h=0,t=0;r.par.forEach((p,i)=>{if(p!==3){t++;if(r.fir[i]===true)h++;}});return{hit:h,total:t};}
+function girC(r){let h=0;r.gir.forEach(g=>{if(g===true)h++;});return{hit:h,total:r.holes};}
+function scClass(s,p){const d=s-p;if(d<=-2)return'ce';if(d===-1)return'cb';if(d===0)return'cp';if(d===1)return'cbo';if(d===2)return'cd';return'ct';}
+
+// ─── NAV ────────────────────────────────────────────────────────────
+function show(name){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  const order=['rounds','insights','history','practice','add','addp'];
+  const i=order.indexOf(name);if(i>=0)document.querySelectorAll('.tab')[i].classList.add('active');
+}
+function renderAll(){renderRounds();renderInsights();renderHistory();renderPractice();}
+
+// ─── ROUNDS ─────────────────────────────────────────────────────────
+function renderRounds(){
+  const c=document.getElementById('rounds-container');
+  if(!rounds.length){c.innerHTML='<div class="empty"><div class="ei">⛳</div><div class="et">No rounds yet</div></div>';return;}
+  c.innerHTML=rounds.slice().reverse().map(r=>{
+    const sd=sDiff(r),fir=firC(r),gir=girC(r),putts=tPutts(r),ob=tOB(r);
+    const sc=sd<=0?'sg':sd<=10?'sa':'sr';
+    const fp=pct(fir.hit,fir.total),gp=pct(gir.hit,gir.total),ap=(putts/r.holes).toFixed(1);
+    const hn=r.par.map((_,i)=>`<td>${i+1}</td>`).join('')+'<td class="ctot">TOT</td>';
+    const pr=r.par.map(p=>`<td>${p}</td>`).join('')+`<td class="ctot">${tPar(r)}</td>`;
+    const sr=r.scores.map((s,i)=>`<td class="${scClass(s,r.par[i])}">${s}</td>`).join('')+`<td class="ctot">${tScore(r)}</td>`;
+    const fr=r.fir.map((f,i)=>r.par[i]===3?'<td class="cn">—</td>':f===true?'<td class="ch">✓</td>':'<td class="cm">✗</td>').join('')+`<td class="ctot">${fir.hit}/${fir.total}</td>`;
+    const gr=r.gir.map(g=>g===true?'<td class="ch">✓</td>':'<td class="cm">✗</td>').join('')+`<td class="ctot">${gir.hit}/${gir.total}</td>`;
+    const ptr=r.putts.map(p=>`<td>${p||'—'}</td>`).join('')+`<td class="ctot">${putts}</td>`;
+    const obr=r.ob.map(o=>o>0?`<td class="cob">${o}</td>`:'<td class="cn">—</td>').join('')+`<td class="ctot">${ob}</td>`;
+    const mb=r.mulligans>0?`<span class="mbadge">⊕ ${r.mulligans}×</span>`:'';
+    const cr=r.courseRating?` · CR ${r.courseRating}${r.slopeRating?' / Sl '+r.slopeRating:''}`:'' ;
+    return `<div class="rcard">
+<div class="rcard-hdr">
+  <div class="cinfo"><div class="cname">${r.venue||r.course}</div><div class="cmeta">${fmt(r.date)} · ${r.tees} Tees · ${r.holes}h${cr}${mb}</div></div>
+  <div class="rscore"><div class="sbig ${sc}">${tScore(r)}</div><div class="sover">${signed(sd)} (Par ${tPar(r)})</div></div>
+</div>
+<div class="spills">
+  <div class="spill"><div class="spl">FIR</div><div class="spv ${fp>=50?'spg':fp>=35?'spok':'spb'}">${fp}%</div></div>
+  <div class="spill"><div class="spl">GIR</div><div class="spv ${gp>=33?'spg':gp>=20?'spok':'spb'}">${gp}%</div></div>
+  <div class="spill"><div class="spl">Putts</div><div class="spv ${+ap<=2?'spg':+ap<=2.2?'spok':'spb'}">${ap}</div></div>
+  <div class="spill"><div class="spl">OB</div><div class="spv ${ob===0?'spg':ob<=2?'spok':'spb'}">${ob}</div></div>
+</div>
+<div class="scwrap">
+  <table class="sc">
+    <thead><tr><th>Hole</th>${hn}</tr></thead>
+    <tbody>
+      <tr class="rpar"><td class="rl">Par</td>${pr}</tr>
+      <tr><td class="rl">Score</td>${sr}</tr>
+      <tr><td class="rl">FIR</td>${fr}</tr>
+      <tr><td class="rl">GIR</td>${gr}</tr>
+      <tr><td class="rl">Putts</td>${ptr}</tr>
+      <tr><td class="rl">OB</td>${obr}</tr>
+    </tbody>
+  </table>
+  ${r.notes?`<div class="rnotes"><div class="rnotes-l">Round Notes</div><div class="rnotes-t">${r.notes}</div></div>`:''}
+</div>
+</div>`;
+  }).join('');
+}
+
+// ─── INSIGHTS ───────────────────────────────────────────────────────
+function renderInsights(){
+  const c=document.getElementById('insights-container');
+  if(!rounds.length){c.innerHTML='<div class="empty"><div class="ei">📊</div><div class="et">Add rounds to see insights</div></div>';return;}
+  let tfh=0,tfo=0,tgh=0,tgo=0,tputts=0,tholes=0,tob=0,tsd=0;
+  const hist=[];
+  rounds.forEach(r=>{
+    const fir=firC(r),gir=girC(r);
+    tfh+=fir.hit;tfo+=fir.total;tgh+=gir.hit;tgo+=gir.total;
+    tputts+=tPutts(r);tholes+=r.holes;tob+=tOB(r);
+    const sd=sDiff(r),proj=r.holes===9?sd*2:sd;
+    tsd+=proj;hist.push({date:r.date,proj18:72+proj,venue:r.venue||r.course});
+  });
+  const n=rounds.length,avgOver=tsd/n,projScore=Math.round(72+avgOver);
+  const firP=pct(tfh,tfo),girP=pct(tgh,tgo);
+  const avgPutts=(tputts/tholes).toFixed(2),avgOB=(tob/n).toFixed(1);
+  const rec=hist.slice(-5).map(h=>h.proj18);
+  let tLbl='—',tCol='var(--text-dim)';
+  if(rec.length>=2){
+    const h=rec.length,f=rec.slice(0,Math.ceil(h/2)).reduce((a,b)=>a+b,0)/Math.ceil(h/2);
+    const l=rec.slice(-Math.floor(h/2)).reduce((a,b)=>a+b,0)/Math.floor(h/2);
+    if(l<f-1){tLbl='↓ Improving';tCol='var(--accent)';}else if(l>f+1){tLbl='↑ Declining';tCol='var(--red)';}else{tLbl='→ Stable';tCol='var(--amber)';}
+  }
+  const goalHtml=`<div class="gsect">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+  <div class="gtitle" style="margin-bottom:0">2026 Goal — Sub 90 · ${n} Round${n>1?'s':''}</div>
+  <div style="font-family:'DM Mono',monospace;font-size:11px;color:${tCol}">${tLbl}</div>
+</div>
+${[[`Avg (18)`,projScore,`/90`,Math.min(100,Math.round((1-Math.max(0,avgOver-18)/30)*100)),avgOver<=18?'var(--accent)':'var(--amber)'],
+  ['FIR %',firP+'%','/50%',firP,firP>=50?'var(--accent)':'var(--amber)'],
+  ['GIR %',girP+'%','/33%',Math.min(100,girP*2),girP>=33?'var(--accent)':'var(--amber)'],
+  ['Putts',avgPutts,'/2.0',Math.min(100,Math.round((2.5-Math.min(2.5,+avgPutts))/0.5*100)),+avgPutts<=2?'var(--accent)':'var(--amber)'],
+  ['OB/Rnd',avgOB,'/0',Math.max(0,100-+avgOB*20),+avgOB===0?'var(--accent)':+avgOB<1?'var(--amber)':'var(--red)']
+].map(([lbl,val,tgt,w,col])=>`<div class="prow"><span class="plabel">${lbl}</span><div class="pbwrap"><div class="pb" style="width:${w}%;background:${col}"></div></div><span class="pval">${val} <span style="color:var(--text-muted)">${tgt}</span></span></div>`).join('')}
+</div>`;
+
+  let chartHtml='';
+  if(hist.length>=2){
+    const s18=hist.map(h=>h.proj18),W=500,H=80,P=10;
+    const mn=Math.min(...s18)-2,mx=Math.max(...s18)+2;
+    if(mx>mn){
+      const xs=(W-P*2)/(s18.length-1),ys=(H-P*2)/(mx-mn);
+      const pts=s18.map((s,i)=>`${P+i*xs},${H-P-(s-mn)*ys}`).join(' ');
+      const dots=s18.map((s,i)=>`<circle cx="${P+i*xs}" cy="${H-P-(s-mn)*ys}" r="4" fill="var(--accent)"/>`).join('');
+      const lbls=hist.map((h,i)=>`<text x="${P+i*xs}" y="${H+14}" font-size="8" fill="var(--text-muted)" text-anchor="middle">${(h.venue||'').substring(0,7)}</text><text x="${P+i*xs}" y="${Math.max(P,H-P-(h.proj18-mn)*ys-6)}" font-size="9" fill="var(--accent)" text-anchor="middle">${h.proj18}</text>`).join('');
+      const y90=H-P-(90-mn)*ys;
+      const y90c=Math.min(H-P,Math.max(P,y90));
+      chartHtml=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:14px">
+<div class="slabel" style="margin-bottom:10px">Score Trend (18h projected)</div>
+<svg viewBox="0 0 ${W} ${H+22}" style="width:100%;height:auto;overflow:visible">
+  <polyline points="${pts}" fill="none" stroke="var(--accent-dim)" stroke-width="2" stroke-linejoin="round"/>
+  ${dots}${lbls}
+  <line x1="${P}" y1="${y90c}" x2="${W-P}" y2="${y90c}" stroke="var(--amber)" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="${W-P+2}" y="${y90c+3}" font-size="8" fill="var(--amber)">90</text>
+</svg>
+</div>`;
+    }
+  }
+
+  const cards=[];
+  if(firP<50)cards.push({t:'warn',h:'⚠ Tee Accuracy',b:`Hitting <strong>${firP}%</strong> of fairways. Missing tees leads to bogeys on courses with water/OB. <strong>Target 50%+</strong> — 3-wood on tight holes. Accuracy > distance.`});
+  else cards.push({t:'pos',h:'✓ Tee Accuracy',b:`<strong>${firP}%</strong> fairways. Solid — now convert positions into GIR.`});
+  if(girP<33)cards.push({t:'warn',h:'⚠ GIR — Biggest Gap',b:`Only <strong>${girP}%</strong> GIR. Scrambling almost every hole. <strong>Target 33%+.</strong> 100–150yd wedge distance control is the highest-leverage practice area.`});
+  else if(girP<50)cards.push({t:'warn',h:'⚠ GIR — Room to Grow',b:`<strong>${girP}%</strong> GIR. Progress being made but below the 50% mark.`});
+  else cards.push({t:'pos',h:'✓ GIR — Strong',b:`<strong>${girP}%</strong> GIR. Focus on converting greens into pars through putting.`});
+  if(+avgPutts>2.1)cards.push({t:'warn',h:'⚠ Putting — Above Regulation',b:`<strong>${avgPutts} putts/hole</strong>. Regulation is 2.0. Work on lag putting from 20ft+ and converting 6–8ft putts. <strong>Every 3-putt = +1 stroke.</strong>`});
+  else cards.push({t:'pos',h:'✓ Putting — On Track',b:`<strong>${avgPutts} putts/hole</strong> — near the 2.0 target.`});
+  if(+avgOB>=1)cards.push({t:'warn',h:'🚩 OB — Stroke & Distance',b:`<strong>${avgOB} OB/round</strong>. Each OB = stroke + distance = effectively +2. Take iron off tee on trouble holes. Bogey beats triple every time.`});
+  else cards.push({t:'pos',h:'✓ OB Control — Good',b:`Low OB rate. Keep making smart tee decisions on unfamiliar courses.`});
+  const save=avgOver-18;
+  if(save>0){
+    const obs=Math.min(6,+avgOB*2).toFixed(0),girs=girP<33?4:girP<50?2:1;
+    const puts=+avgPutts>2.1?Math.round((+avgPutts-2)*tholes/n):0;
+    cards.push({t:'info',h:`🎯 Path to Sub-90: ~${save.toFixed(0)} Strokes`,b:`Currently averaging <strong>${projScore}</strong>.<br><strong>1.</strong> Eliminate OB — ~${obs} strokes<br><strong>2.</strong> 3+ GIR/9 — ~${girs} strokes<br><strong>3.</strong> Cut 3-putts — ~${puts} strokes<br><strong>4.</strong> Hit 4/7 fairways — ~2 strokes<br><strong>Total potential: ~${+obs+girs+puts+2} strokes.</strong>`});
+  }else{
+    cards.push({t:'pos',h:'🏆 Sub-90 On Target!',b:`Averaging <strong>${projScore}</strong>. Keep consistent and eliminate blow-up holes.`});
+  }
+
+  const cmap={};
+  rounds.forEach(r=>{const k=(r.venue||r.course).trim();if(!cmap[k])cmap[k]=[];cmap[k].push(r);});
+  const courseHtml=Object.keys(cmap).sort().map(key=>{
+    const cr=cmap[key],n2=cr.length,lat=cr[cr.length-1];
+    let cfh=0,cfo=0,cgh=0,cgo=0,cputs=0,ch=0,cob=0,csd=0;
+    const csc=[];
+    cr.forEach(r=>{
+      const fir=firC(r),gir=girC(r);
+      cfh+=fir.hit;cfo+=fir.total;cgh+=gir.hit;cgo+=gir.total;
+      cputs+=tPutts(r);ch+=r.holes;cob+=tOB(r);
+      const sd=sDiff(r),proj=r.holes===9?sd*2:sd;
+      csd+=proj;csc.push(72+proj);
+    });
+    const cavg=Math.round(72+csd/n2),cfp=pct(cfh,cfo),cgp=pct(cgh,cgo);
+    const cap=(cputs/ch).toFixed(1),caob=(cob/n2).toFixed(1);
+    let trend='';
+    if(csc.length>=2){
+      const d=csc[csc.length-1]-csc[0];
+      trend=d<-2?`<span style="color:var(--accent)">↓ ${Math.abs(d)} better</span>`:d>2?`<span style="color:var(--red)">↑ ${d} worse</span>`:`<span style="color:var(--amber)">→ Stable</span>`;
+    }
+    const crInf=lat.courseRating?`CR ${lat.courseRating}${lat.slopeRating?' / Sl '+lat.slopeRating:''}`:'' ;
+    let wk='';
+    if(n2===1){
+      wk=`<div style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">Play again to unlock course trends</div>`;
+    }else{
+      const ws=[];
+      if(cfp<45)ws.push(`FIR ${cfp}% — tee accuracy issue here`);
+      if(cgp<25)ws.push(`GIR ${cgp}% — approach gaps on this layout`);
+      if(+cap>2.15)ws.push(`Putting ${cap}/hole — green reads/pace`);
+      if(+caob>=1)ws.push(`OB ${caob}/round — specific holes costing you`);
+      wk=ws.length?`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:#8aabcc"><strong style="font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--text-dim)">Course issues:</strong><br>${ws.map(w=>'• '+w).join('<br>')}</div>`:`<div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:12px;color:var(--accent)">✓ No standout weaknesses</div>`;
+    }
+    return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px">
+  <div><div style="font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:2px;color:var(--text)">${key}</div>
+  <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted)">${n2} round${n2>1?'s':''}${crInf?' · '+crInf:''}</div></div>
+  <div style="text-align:right"><div style="font-family:'Bebas Neue',sans-serif;font-size:26px;color:var(--accent);line-height:1">${cavg}</div>
+  <div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted)">avg (18)</div></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:4px">
+  ${[['FIR',cfp+'%',cfp>=50?'var(--accent)':cfp>=35?'var(--amber)':'var(--red)'],['GIR',cgp+'%',cgp>=33?'var(--accent)':cgp>=20?'var(--amber)':'var(--red)'],['Putts',cap,+cap<=2?'var(--accent)':+cap<=2.2?'var(--amber)':'var(--red)'],['OB/Rnd',caob,+caob===0?'var(--accent)':+caob<1?'var(--amber)':'var(--red)']].map(([l,v,col],i)=>`<div style="padding:7px 4px;text-align:center${i<3?';border-right:1px solid var(--border)':''}"><div style="font-size:8px;text-transform:uppercase;letter-spacing:1px;color:var(--text-muted);margin-bottom:2px">${l}</div><div style="font-family:'DM Mono',monospace;font-size:14px;color:${col}">${v}</div></div>`).join('')}
+</div>
+${n2>1?`<div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-dim);margin-top:5px">Trend: ${trend}</div>`:''}
+${wk}
+</div>`;
+  }).join('');
+
+  let practiceHtml='';
+  if(sessions.length>0){
+    const tmins=sessions.reduce((a,s)=>a+(s.mins||0),0);
+    const thrs=(tmins/60).toFixed(1);
+    const fmap={};
+    sessions.forEach(s=>{const areas=Array.isArray(s.focus)?s.focus:[s.focus];areas.forEach(f=>{fmap[f]=(fmap[f]||0)+(s.mins||0);});});
+    const topF=Object.entries(fmap).sort((a,b)=>b[1]-a[1]);
+    const xref=[];
+    if(girP<33){const am=(fmap['Irons']||0)+(fmap['Short Game']||0);if(am<tmins*0.25)xref.push(`⚠ GIR is ${girP}% but only <strong>${(am/60).toFixed(1)}h</strong> on Irons/Short Game — your biggest gap.`);}
+    if(+avgOB>=1){const dm=fmap['Driving']||0;if(dm<tmins*0.2)xref.push(`⚠ ${avgOB} OB/round but only <strong>${(dm/60).toFixed(1)}h</strong> on driving practice.`);}
+    if(+avgPutts>2.1&&!fmap['Putting'])xref.push('⚠ Putting above regulation but no dedicated putting sessions logged.');
+    const noted=sessions.filter(s=>s.notes&&s.notes.trim()).slice(-5).reverse();
+    practiceHtml=`<div class="slabel" style="margin-top:4px">Practice Intelligence</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-bottom:14px">
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px">
+    <div class="slabel" style="margin-bottom:8px">Time on the Range</div>
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:30px;color:var(--accent);line-height:1">${thrs}h</div>
+    <div style="font-size:11px;color:var(--text-muted);margin-bottom:8px">${sessions.length} session${sessions.length>1?'s':''}</div>
+    ${topF.map(([f,m])=>`<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim);margin-bottom:3px"><span>${f}</span><span style="font-family:'DM Mono',monospace">${(m/60).toFixed(1)}h</span></div>`).join('')}
+  </div>
+  ${xref.length?`<div class="icard warn"><div class="ititle">🔁 Practice vs Game</div><div class="ibody">${xref.map(x=>`<div style="margin-bottom:7px">${x}</div>`).join('')}</div></div>`:`<div class="icard pos"><div class="ititle">✓ Practice Aligned</div><div class="ibody">Your practice focus matches your game weaknesses. Keep it up.</div></div>`}
+</div>
+${noted.length?`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:14px">
+  <div class="slabel" style="margin-bottom:10px">Recent Practice Notes</div>
+  ${noted.map(s=>{const areas=Array.isArray(s.focus)?s.focus:[s.focus];return`<div style="margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--border)"><div style="font-family:'DM Mono',monospace;font-size:9px;color:var(--text-muted);margin-bottom:4px">${fmt(s.date)}${s.location?' · '+s.location:''} · ${s.mins<60?s.mins+'m':(s.mins/60).toFixed(1)+'h'}</div><div style="margin-bottom:5px">${areas.map(a=>`<span class="ftag">${a}</span>`).join('')}</div><div style="font-size:12px;color:#9ab8d8;line-height:1.6">${s.notes}</div></div>`;}).join('')}
+</div>`:''}`;
+  }
+
+  c.innerHTML=goalHtml+chartHtml
+    +'<div class="slabel">Overall Game Insights</div>'
+    +`<div class="igrid" style="margin-bottom:20px">${cards.map(card=>`<div class="icard ${card.t}"><div class="ititle">${card.h}</div><div class="ibody">${card.b}</div></div>`).join('')}</div>`
+    +'<div class="slabel">Per-Course Breakdown</div>'
+    +`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-bottom:20px">${courseHtml}</div>`
+    +practiceHtml;
+}
+
+// ─── HISTORY ────────────────────────────────────────────────────────
+function renderHistory(){
+  const tbody=document.getElementById('history-tbody');
+  const fe=document.getElementById('history-filter');
+  if(fe){
+    const courses=[...new Set(rounds.map(r=>(r.venue||r.course).trim()))].sort();
+    const cur=fe.value;
+    fe.innerHTML='<option value="">All Courses</option>'+courses.map(c=>`<option value="${c}"${c===cur?' selected':''}>${c}</option>`).join('');
+  }
+  const fv=fe?fe.value:'';
+  const filtered=fv?rounds.filter(r=>(r.venue||r.course).trim()===fv):rounds;
+  if(!filtered.length){tbody.innerHTML='<tr><td colspan="12" class="hempty">No rounds found</td></tr>';return;}
+  tbody.innerHTML=filtered.slice().reverse().map(r=>{
+    const sd=sDiff(r),fir=firC(r),gir=girC(r);
+    const sdCol=sd<=0?'var(--accent)':sd<=14?'var(--amber)':'var(--red)';
+    return `<tr><td>${fmt(r.date)}</td><td>${r.venue||r.course}</td><td>${r.tees}</td><td>${r.holes}</td><td>${tScore(r)}</td><td style="color:${sdCol}">${signed(sd)}</td><td>${pct(fir.hit,fir.total)}%</td><td>${pct(gir.hit,gir.total)}%</td><td>${tPutts(r)}</td><td>${tOB(r)>0?`<span style="color:var(--red)">${tOB(r)}</span>`:'—'}</td><td>${r.mulligans>0?r.mulligans:'—'}</td><td style="max-width:180px;font-size:11px;color:#7a9ab8">${r.notes||'—'}</td></tr>`;
+  }).join('');
+}
+
+// ─── PRACTICE LOG ────────────────────────────────────────────────────
+function renderPractice(){
+  const c=document.getElementById('practice-container');
+  const pills=document.getElementById('psum-pills');
+  if(!sessions.length){if(pills)pills.innerHTML='';c.innerHTML='<div class="empty"><div class="ei">🏌️</div><div class="et">No practice sessions yet</div></div>';return;}
+  const tmins=sessions.reduce((a,s)=>a+(s.mins||0),0);
+  const last30=sessions.filter(s=>(new Date()-new Date(s.date))/864e5<=30);
+  const fmap={};
+  sessions.forEach(s=>{const areas=Array.isArray(s.focus)?s.focus:[s.focus];areas.forEach(f=>{fmap[f]=(fmap[f]||0)+(s.mins||0);});});
+  const topF=Object.entries(fmap).sort((a,b)=>b[1]-a[1]);
+  if(pills)pills.innerHTML=[['Total Hours',(tmins/60).toFixed(1)+'h'],['Last 30d',(last30.reduce((a,s)=>a+(s.mins||0),0)/60).toFixed(1)+'h'],['Sessions',sessions.length],['Top Focus',topF[0]?topF[0][0].replace(/^\S+\s*/,'')||topF[0][0]:'—']].map(([l,v])=>`<div class="psump"><div class="pl">${l}</div><div class="pv">${v}</div></div>`).join('');
+  const focusBar=topF.map(([f,m])=>{const p=Math.round(m/tmins*100);return`<div style="margin-bottom:8px"><div style="display:flex;justify-content:space-between;margin-bottom:3px"><span style="font-size:12px;color:var(--text-dim)">${f}</span><span style="font-family:'DM Mono',monospace;font-size:11px;color:var(--text-muted)">${(m/60).toFixed(1)}h · ${p}%</span></div><div style="background:var(--border);border-radius:3px;height:4px"><div style="width:${p}%;height:4px;border-radius:3px;background:var(--accent-dim)"></div></div></div>`;}).join('');
+  c.innerHTML=`<div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:13px;margin-bottom:12px"><div class="slabel" style="margin-bottom:10px">Time by Focus Area</div>${focusBar}</div>`
+    +sessions.slice().reverse().map(s=>{
+      const lbl=s.mins<60?s.mins+'m':(s.mins/60).toFixed(1)+'h';
+      const areas=Array.isArray(s.focus)?s.focus:[s.focus];
+      return`<div class="pcard"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px"><div style="min-width:0"><div style="font-family:'DM Mono',monospace;font-size:10px;color:var(--text-dim);margin-bottom:5px">${fmt(s.date)}${s.location?' · '+s.location:''}</div><div>${areas.map(a=>`<span class="ftag">${a}</span>`).join('')}</div></div><div style="font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--accent);line-height:1;flex-shrink:0">${lbl}</div></div>${s.notes?`<div class="pnotes">${s.notes}</div>`:''}</div>`;
+    }).join('');
+}
+
+// ─── ADD ROUND ───────────────────────────────────────────────────────
+function buildHoles(){
+  const n=+document.getElementById('f-holes').value;
+  const pars=n===9?[4,3,5,4,5,4,4,3,4]:[4,3,5,4,5,4,4,3,4,4,4,3,5,4,3,5,4,4];
+  const hn=Array.from({length:n},(_,i)=>i+1);
+  document.getElementById('hole-entry-wrap').innerHTML=`<table>
+<tr><th>Hole</th>${hn.map(h=>`<th>${h}</th>`).join('')}<th>Tot</th></tr>
+<tr class="rpar"><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">Par</td>${pars.map((p,i)=>`<td><input type="number" id="par-${i}" value="${p}" min="3" max="5"></td>`).join('')}<td>—</td></tr>
+<tr><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">Score</td>${pars.map((_,i)=>`<td><input type="number" id="sc-${i}" min="1" max="20" placeholder="—"></td>`).join('')}<td>—</td></tr>
+<tr><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">FIR</td>${pars.map((p,i)=>p===3?`<td><span style="color:var(--text-muted)">—</span></td>`:`<td><select id="fir-${i}"><option value="">—</option><option value="Y">✓</option><option value="N">✗</option></select></td>`).join('')}<td>—</td></tr>
+<tr><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">GIR</td>${pars.map((_,i)=>`<td><select id="gir-${i}"><option value="">—</option><option value="Y">✓</option><option value="N">✗</option></select></td>`).join('')}<td>—</td></tr>
+<tr><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">Putts</td>${pars.map((_,i)=>`<td><input type="number" id="put-${i}" min="0" max="6" placeholder="—"></td>`).join('')}<td>—</td></tr>
+<tr><td style="padding:7px 5px;font-size:9px;color:var(--text-dim)">OB</td>${pars.map((_,i)=>`<td><input type="number" id="ob-${i}" min="0" max="5" placeholder="0"></td>`).join('')}<td>—</td></tr>
+</table>`;
+}
+
+async function saveRound(){
+  const n=+document.getElementById('f-holes').value;
+  const course=document.getElementById('f-course').value.trim();
+  const venue=document.getElementById('f-venue').value.trim();
+  const date=document.getElementById('f-date').value;
+  if(!course||!date){alert('Please fill in course name and date.');return;}
+  const tees=document.getElementById('f-tees').value;
+  const mulligans=+document.getElementById('f-mulligans').value||0;
+  const courseRating=document.getElementById('f-rating').value.trim();
+  const slopeRating=document.getElementById('f-slope').value.trim();
+  const notes=document.getElementById('f-notes').value.trim();
+  const par=[],scores=[],fir=[],gir=[],putts=[],ob=[];
+  for(let i=0;i<n;i++){
+    const p=+document.getElementById('par-'+i).value||4;
+    const s=+document.getElementById('sc-'+i).value||0;
+    const fe=document.getElementById('fir-'+i);
+    const ge=document.getElementById('gir-'+i);
+    par.push(p);scores.push(s);
+    fir.push(p===3?null:fe?fe.value==='Y'?true:fe.value==='N'?false:null:null);
+    gir.push(ge?ge.value==='Y'?true:ge.value==='N'?false:null:null);
+    putts.push(+document.getElementById('put-'+i).value||0);
+    ob.push(+document.getElementById('ob-'+i).value||0);
+  }
+  rounds.push({id:'round_'+Date.now(),course,venue,date,tees,holes:n,mulligans,courseRating,slopeRating,par,scores,fir,gir,putts,ob,notes});
+  await saveRounds();renderAll();
+  const m=document.getElementById('save-msg');m.style.display='inline';setTimeout(()=>m.style.display='none',2500);
+  show('rounds');
+}
+
+function clearRound(){
+  ['f-course','f-venue','f-date','f-mulligans','f-rating','f-slope','f-notes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=id==='f-mulligans'?'0':'';});
+  buildHoles();
+}
+
+// ─── PRACTICE FORM ───────────────────────────────────────────────────
+async function savePractice(){
+  const date=document.getElementById('p-date').value;
+  const mins=+document.getElementById('p-mins').value;
+  const location=document.getElementById('p-location').value.trim();
+  const notes=document.getElementById('p-notes').value.trim();
+  const focus=[...document.querySelectorAll('#focus-pills .fpill.sel')].map(el=>el.dataset.val);
+  if(!date||!mins){alert('Please fill in date and duration.');return;}
+  if(!focus.length){alert('Please select at least one focus area.');return;}
+  sessions.push({id:'session_'+Date.now(),date,mins,focus,location,notes});
+  await saveSessions();renderAll();
+  const m=document.getElementById('psave-msg');m.style.display='inline';setTimeout(()=>m.style.display='none',2500);
+  show('practice');
+}
+
+function clearPractice(){
+  document.getElementById('p-date').value='';
+  document.getElementById('p-mins').value='';
+  document.getElementById('p-location').value='';
+  document.getElementById('p-notes').value='';
+  document.querySelectorAll('#focus-pills .fpill').forEach(p=>p.classList.remove('sel'));
+}
+
+// ─── INIT ────────────────────────────────────────────────────────────
+buildHoles();
+loadAll();
+</script>
+</body>
+</html>
